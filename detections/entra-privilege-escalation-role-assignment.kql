@@ -1,0 +1,47 @@
+// Rule: Entra ID privilege escalation — privileged role assignment
+// Purpose: Flag assignment (active or PIM-eligible) of a high-privilege
+//   Microsoft Entra ID directory role. A single unexpected Global
+//   Administrator grant can hand an attacker the whole tenant.
+// Data sources: AuditLogs (Microsoft Entra ID audit logs via the Microsoft
+//   Entra ID data connector in Microsoft Sentinel)
+// MITRE ATT&CK: Privilege Escalation / Persistence — T1098 Account
+//   Manipulation
+// Severity: High
+// Tuning notes: Allow-list your identity team's admin accounts and any
+//   approved automation (for example a PIM provisioning service principal),
+//   and correlate with change tickets before paging. Keep the role list
+//   aligned with the roles your tenant treats as Tier-0. Alert on the
+//   actor (InitiatedBy), not just the target: an unfamiliar actor is the
+//   strongest signal.
+//
+// Suggested schedule: every 15 minutes, lookback 1 hour.
+
+let PrivilegedRoles = dynamic([
+    "Global Administrator",
+    "Privileged Role Administrator",
+    "Privileged Authentication Administrator",
+    "Security Administrator",
+    "Conditional Access Administrator",
+    "Application Administrator",
+    "Cloud Application Administrator",
+    "Exchange Administrator",
+    "SharePoint Administrator",
+    "User Administrator",
+    "Authentication Administrator"
+]);
+AuditLogs
+| where TimeGenerated > ago(1h)
+| where Category == "RoleManagement"
+| where OperationName in ("Add member to role", "Add eligible member to role")
+| where Result == "success"
+| mv-expand Target = TargetResources
+| extend RoleName = tostring(Target.displayName),
+         TargetUser = tostring(Target.userPrincipalName),
+         TargetType = tostring(Target.type)
+| where RoleName in (PrivilegedRoles)
+| extend ActorUPN = tostring(InitiatedBy.user.userPrincipalName),
+         ActorApp = tostring(InitiatedBy.app.displayName),
+         ActorIP = tostring(InitiatedBy.user.ipAddress)
+| project TimeGenerated, OperationName, RoleName, TargetUser, TargetType,
+          ActorUPN, ActorApp, ActorIP, CorrelationId
+| sort by TimeGenerated desc
