@@ -1,0 +1,131 @@
+{
+  "description": "Synthetic AZKVAuditLogs rows for the Key Vault secret-access anomaly rule. Secret names only, no values.",
+  "rows": [
+    {
+      "TimeGenerated": "2026-01-05T14:20:00Z",
+      "OperationName": "SecretGet",
+      "ResultType": "Success",
+      "ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data/providers/Microsoft.KeyVault/vaults/kv-example",
+      "Identity": "mallory@example.com",
+      "CallerIpAddress": "198.51.100.77",
+      "Id": "https://kv-example.vault.azure.net/secrets/secret-00/00000000000000000000000000000000"
+    },
+    {
+      "TimeGenerated": "2026-01-05T14:21:00Z",
+      "OperationName": "SecretGet",
+      "ResultType": "Success",
+      "ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data/providers/Microsoft.KeyVault/vaults/kv-example",
+      "Identity": "mallory@example.com",
+      "CallerIpAddress": "198.51.100.77",
+      "Id": "https://kv-example.vault.azure.net/secrets/secret-01/00000000000000000000000000000000"
+    },
+    {
+      "TimeGenerated": "2026-01-05T14:22:00Z",
+      "OperationName": "SecretGet",
+      "ResultType": "Success",
+      "ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data/providers/Microsoft.KeyVault/vaults/kv-example",
+      "Identity": "mallory@example.com",
+      "CallerIpAddress": "198.51.100.77",
+      "Id": "https://kv-example.vault.azure.net/secrets/secret-02/00000000000000000000000000000000"
+    },
+    {
+      "TimeGenerated": "2026-01-05T14:23:00Z",
+      "OperationName": "SecretGet",
+      "ResultType": "Success",
+      "ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data/providers/Microsoft.KeyVault/vaults/kv-example",
+      "Identity": "mallory@example.com",
+      "CallerIpAddress": "198.51.100.77",
+      "Id": "https://kv-example.vault.azure.net/secrets/secret-03/00000000000000000000000000000000"
+    },
+    {
+      "TimeGenerated": "2026-01-05T14:24:00Z",
+      "OperationName": "SecretGet",
+      "ResultType": "Success",
+      "ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data/providers/Microsoft.KeyVault/vaults/kv-example",
+      "Identity": "mallory@example.com",
+      "CallerIpAddress": "198.51.100.77",
+      "Id": "https://kv-example.vault.azure.net/secrets/secret-04/00000000000000000000000000000000"
+    },
+    {
+      "TimeGenerated": "2026-01-05T14:25:00Z",
+      "OperationName": "SecretGet",
+      "ResultType": "Success",
+      "ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data/providers/Microsoft.KeyVault/vaults/kv-example",
+      "Identity": "mallory@example.com",
+      "CallerIpAddress": "198.51.100.77",
+      "Id": "https://kv-example.vault.azure.net/secrets/secret-05/00000000000000000000000000000000"
+    },
+    {
+      "TimeGenerated": "2026-01-05T14:26:00Z",
+      "OperationName": "SecretGet",
+      "ResultType": "Success",
+      "ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data/providers/Microsoft.KeyVault/vaults/kv-example",
+      "Identity": "mallory@example.com",
+      "CallerIpAddress": "198.51.100.77",
+      "Id": "https://kv-example.vault.azure.net/secrets/secret-06/00000000000000000000000000000000"
+    },
+    {
+      "TimeGenerated": "2026-01-05T14:27:00Z",
+      "OperationName": "SecretGet",
+      "ResultType": "Success",
+      "ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data/providers/Microsoft.KeyVault/vaults/kv-example",
+      "Identity": "mallory@example.com",
+      "CallerIpAddress": "198.51.100.77",
+      "Id": "https://kv-example.vault.azure.net/secrets/secret-07/00000000000000000000000000000000"
+    },
+    {
+      "TimeGenerated": "2026-01-05T14:28:00Z",
+      "OperationName": "SecretGet",
+      "ResultType": "Success",
+      "ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data/providers/Microsoft.KeyVault/vaults/kv-example",
+      "Identity": "mallory@example.com",
+      "CallerIpAddress": "198.51.100.77",
+      "Id": "https://kv-example.vault.azure.net/secrets/secret-08/00000000000000000000000000000000"
+    },
+    {
+      "TimeGenerated": "2026-01-05T14:29:00Z",
+      "OperationName": "SecretGet",
+      "ResultType": "Success",
+      "ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data/providers/Microsoft.KeyVault/vaults/kv-example",
+      "Identity": "mallory@example.com",
+      "CallerIpAddress": "198.51.100.77",
+      "Id": "https://kv-example.vault.azure.net/secrets/secret-09/00000000000000000000000000000000"
+    },
+    {
+      "TimeGenerated": "2026-01-05T14:30:00Z",
+      "OperationName": "SecretGet",
+      "ResultType": "Success",
+      "ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data/providers/Microsoft.KeyVault/vaults/kv-example",
+      "Identity": "mallory@example.com",
+      "CallerIpAddress": "198.51.100.77",
+      "Id": "https://kv-example.vault.azure.net/secrets/secret-10/00000000000000000000000000000000"
+    },
+    {
+      "TimeGenerated": "2026-01-05T14:31:00Z",
+      "OperationName": "SecretGet",
+      "ResultType": "Success",
+      "ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data/providers/Microsoft.KeyVault/vaults/kv-example",
+      "Identity": "mallory@example.com",
+      "CallerIpAddress": "198.51.100.77",
+      "Id": "https://kv-example.vault.azure.net/secrets/secret-11/00000000000000000000000000000000"
+    },
+    {
+      "TimeGenerated": "2026-01-05T09:00:00Z",
+      "OperationName": "SecretGet",
+      "ResultType": "Success",
+      "ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data/providers/Microsoft.KeyVault/vaults/kv-example",
+      "Identity": "app-workload-identity",
+      "CallerIpAddress": "203.0.113.10",
+      "Id": "https://kv-example.vault.azure.net/secrets/db-connection/00000000000000000000000000000000"
+    },
+    {
+      "TimeGenerated": "2026-01-05T09:01:00Z",
+      "OperationName": "SecretGet",
+      "ResultType": "Success",
+      "ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-data/providers/Microsoft.KeyVault/vaults/kv-example",
+      "Identity": "app-workload-identity",
+      "CallerIpAddress": "203.0.113.10",
+      "Id": "https://kv-example.vault.azure.net/secrets/api-key/00000000000000000000000000000000"
+    }
+  ]
+}
