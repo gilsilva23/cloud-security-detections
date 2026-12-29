@@ -1,0 +1,38 @@
+// Rule: MFA fatigue — repeated push denials
+// Purpose: Flag repeated MFA push denials (or ignored/failed MFA prompts)
+//   for one user in a short window, the signature of an MFA fatigue /
+//   push-bombing attack against a password the attacker already has.
+// Data sources: SigninLogs (Microsoft Entra ID sign-in logs via the
+//   Microsoft Entra ID data connector in Microsoft Sentinel)
+// MITRE ATT&CK: Credential Access — T1621 Multi-Factor Authentication
+//   Request Generation
+// Severity: High
+// Tuning notes: A user who lost their phone can generate a few failures;
+//   the threshold (5 denials in 10 minutes) separates that from bombing.
+//   Result codes and descriptions for MFA denial vary by authentication
+//   method and tenant configuration — validate the codes below against
+//   your own SigninLogs before paging on this rule, and add the exact
+//   codes you observe. Follow up with the user out-of-band; never approve
+//   a push you did not initiate is the training point.
+//
+// Suggested schedule: every 10 minutes, lookback 30 minutes.
+
+let DenialThreshold = 5;
+let Window = 10m;
+SigninLogs
+| where TimeGenerated > ago(30m)
+| where ResultType != 0
+| where ResultDescription has_any ("MFA denied", "denied by user", "multi-factor authentication")
+    or (tostring(AuthenticationRequirement) == "multiFactorAuthentication"
+        and ResultType in (500121, 50074, 50076, 50140))
+| summarize Denials = count(),
+            FirstSeen = min(TimeGenerated),
+            LastSeen = max(TimeGenerated),
+            SourceIPs = make_set(IPAddress, 5),
+            Apps = make_set(AppDisplayName, 5),
+            ResultCodes = make_set(ResultType, 5)
+    by bin(TimeGenerated, Window), UserPrincipalName
+| where Denials >= DenialThreshold
+| project TimeGenerated, UserPrincipalName, Denials, FirstSeen, LastSeen,
+          SourceIPs, Apps, ResultCodes
+| sort by TimeGenerated desc
