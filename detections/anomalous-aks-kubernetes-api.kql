@@ -1,0 +1,48 @@
+// Rule: Anomalous AKS / Kubernetes API activity
+// Purpose: Flag high-risk Kubernetes API actions in AKS — reading Secrets,
+//   exec/attach into pods, creating or modifying RBAC bindings, and
+//   deleting namespaces or workloads — especially from human users rather
+//   than known controllers.
+// Data sources: AzureDiagnostics with Category == "kube-audit" (AKS control
+//   plane diagnostic logs; newer resource-specific mode lands in the
+//   AKSControlPlane table — see the commented variant below)
+// MITRE ATT&CK: Credential Access — T1552.007 Unsecured Credentials:
+//   Container API; Execution — T1610 Deploy Container
+// Severity: Medium
+// Tuning notes: CI/CD service accounts and GitOps controllers legitimately
+//   perform some of these verbs. Allow-list known controller identities by
+//   exact username, keep human break-glass use alerting, and baseline per
+//   cluster before raising severity. Audit log volume can be large; enable
+//   kube-audit (or kube-audit-admin) deliberately and watch ingestion cost.
+//
+// Suggested schedule: every 15 minutes, lookback 1 hour.
+//
+// Resource-specific table variant: replace the first two lines with
+//   AKSControlPlane
+//   | where Category == "kube-audit"
+// and adjust column names (Properties is already parsed there).
+
+let SensitiveVerbs = dynamic(["get", "list", "watch", "create", "update", "patch", "delete"]);
+AzureDiagnostics
+| where TimeGenerated > ago(1h)
+| where Category == "kube-audit"
+| extend Audit = parse_json(tostring(Properties))
+| extend Verb = tostring(Audit.verb),
+         KubeResource = tostring(Audit.objectRef.resource),
+         Subresource = tostring(Audit.objectRef.subresource),
+         Namespace = tostring(Audit.objectRef.namespace),
+         ObjectName = tostring(Audit.objectRef.name),
+         Username = tostring(Audit.user.username),
+         SourceIPs = tostring(Audit.sourceIPs),
+         ResponseCode = toint(Audit.responseStatus.code)
+| where ResponseCode between (200 .. 299) or ResponseCode == 101 // 101 = exec/attach upgrade
+| where Verb in (SensitiveVerbs)
+| where (KubeResource == "secrets" and Verb in ("get", "list", "watch"))
+     or (Subresource in ("exec", "attach", "portforward"))
+     or (KubeResource in ("clusterrolebindings", "rolebindings", "clusterroles", "roles")
+         and Verb in ("create", "update", "patch", "delete"))
+     or (KubeResource in ("namespaces", "deployments", "daemonsets", "statefulsets")
+         and Verb == "delete")
+| project TimeGenerated, ClusterName = Resource, Username, Verb, KubeResource,
+          Subresource, Namespace, ObjectName, SourceIPs, ResponseCode
+| sort by TimeGenerated desc
