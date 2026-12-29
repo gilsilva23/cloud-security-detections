@@ -1,0 +1,29 @@
+// Rule: Public storage exposure change
+// Purpose: Flag Azure Storage account writes that allow anonymous blob
+//   access or open the storage firewall to all networks — the change that
+//   turns a private container into an internet-readable data leak.
+// Data sources: AzureActivity (Azure Activity Log via the Azure Activity
+//   data connector in Microsoft Sentinel)
+// MITRE ATT&CK: Defense Evasion — T1562.007 Impair Defenses: Disable or
+//   Modify Cloud Firewall; Collection — T1530 Data from Cloud Storage Object
+// Severity: High
+// Tuning notes: Some accounts legitimately host public content (static
+//   websites, public downloads). Allow-list those resource IDs with a
+//   documented owner, and alert on every other account. The request body
+//   is not always present in AzureActivity depending on how the change was
+//   made; pair this rule with Azure Policy (deny allowBlobPublicAccess)
+//   and Defender for Storage so a missed log field is not a missed exposure.
+//
+// Suggested schedule: every 15 minutes, lookback 1 hour.
+
+AzureActivity
+| where TimeGenerated > ago(1h)
+| where OperationNameValue =~ "Microsoft.Storage/storageAccounts/write"
+| where ActivityStatusValue =~ "Success"
+| extend RequestBody = parse_json(tostring(Properties.requestbody))
+| extend AllowBlobPublicAccess = tobool(RequestBody.properties.allowBlobPublicAccess),
+         NetworkDefaultAction = tostring(RequestBody.properties.networkAcls.defaultAction)
+| where AllowBlobPublicAccess == true or NetworkDefaultAction =~ "Allow"
+| project TimeGenerated, Caller, CallerIpAddress, ResourceGroup, ResourceId = _ResourceId,
+          AllowBlobPublicAccess, NetworkDefaultAction, CorrelationId
+| sort by TimeGenerated desc
