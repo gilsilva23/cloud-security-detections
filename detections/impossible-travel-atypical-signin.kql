@@ -1,0 +1,49 @@
+// Rule: Impossible travel / atypical sign-in
+// Purpose: Flag a successful Entra ID sign-in that is physically implausible
+//   after the same user's previous successful sign-in (distance / time),
+//   a classic signal of stolen credentials or a hijacked session.
+// Data sources: SigninLogs (Microsoft Entra ID sign-in logs via the
+//   Microsoft Entra ID data connector in Microsoft Sentinel)
+// MITRE ATT&CK: Initial Access / Persistence — T1078.004 Valid Accounts:
+//   Cloud Accounts
+// Severity: Medium
+// Tuning notes: Corporate VPN / proxy egress and mobile carrier NAT cause
+//   most false positives. Exclude known egress IPs and service accounts,
+//   raise MinSpeedKmh for users who routinely use VPN exit nodes in other
+//   regions, and consider requiring RiskLevelDuringSignIn != "none" before
+//   paging. Location is IP-based and approximate; treat as a lead, not proof.
+//
+// Suggested schedule: every 1 hour, lookback 2 hours.
+
+let Lookback = 2h;
+let MinDistanceKm = 500.0;
+let MinSpeedKmh = 900.0; // faster than a commercial flight, door to door
+SigninLogs
+| where TimeGenerated > ago(Lookback)
+| where ResultType == 0 // successful sign-in only
+| where isnotempty(LocationDetails)
+| extend Latitude = todouble(LocationDetails.geoCoordinates.latitude),
+         Longitude = todouble(LocationDetails.geoCoordinates.longitude),
+         City = tostring(LocationDetails.city),
+         Country = tostring(LocationDetails.countryOrRegion)
+| where isnotnull(Latitude) and isnotnull(Longitude)
+| sort by UserPrincipalName asc, TimeGenerated asc
+| extend PrevTime = prev(TimeGenerated),
+         PrevUser = prev(UserPrincipalName),
+         PrevLatitude = prev(Latitude),
+         PrevLongitude = prev(Longitude),
+         PrevCity = prev(City),
+         PrevCountry = prev(Country),
+         PrevIPAddress = prev(IPAddress)
+| where PrevUser == UserPrincipalName and isnotnull(PrevTime)
+| extend DistanceKm = geo_distance_2points(Longitude, Latitude, PrevLongitude, PrevLatitude) / 1000.0,
+         HoursBetween = datetime_diff('second', TimeGenerated, PrevTime) / 3600.0
+| where HoursBetween > 0 and DistanceKm > MinDistanceKm
+| extend SpeedKmh = DistanceKm / HoursBetween
+| where SpeedKmh > MinSpeedKmh
+| project TimeGenerated, UserPrincipalName, IPAddress, City, Country,
+          PrevTime, PrevIPAddress, PrevCity, PrevCountry,
+          DistanceKm = round(DistanceKm, 1), HoursBetween = round(HoursBetween, 2),
+          SpeedKmh = round(SpeedKmh, 0), AppDisplayName, RiskLevelDuringSignIn,
+          ConditionalAccessStatus, CorrelationId
+| sort by TimeGenerated desc
