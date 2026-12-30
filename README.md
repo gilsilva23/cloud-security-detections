@@ -5,8 +5,7 @@ Entra ID, Azure control plane, AKS, and Key Vault — each mapped to MITRE
 ATT&CK, shipped with synthetic sample data, offline tests, tuning notes,
 and an incident-response playbook.
 
-**Author:** Gil Silva, former Microsoft Cloud Security Engineer (Azure
-Government Cloud).
+**Author:** Gil Silva — Cloud Security Engineer, Cybersecurity Consultant and Author.
 
 ## Why this exists
 
